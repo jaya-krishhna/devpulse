@@ -14,121 +14,265 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 24px;
     }
 
-    h1 { font-size: 1.4rem; margin-bottom: 24px; color: #58a6ff; }
+    h1 { font-size: 1.4rem; margin-bottom: 16px; color: #58a6ff; }
 
+    /* ── Repo bar ── */
+    #repo-bar {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 12px;
+    }
+
+    select {
+      flex: 1;
+      padding: 8px 12px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      font-size: 0.88rem;
+    }
+
+    #connect-input {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 12px;
+    }
+
+    input {
+      flex: 1;
+      padding: 8px 12px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #e6edf3;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: #58a6ff; outline: none; }
+
+    button {
+      padding: 8px 16px;
+      background: #238636;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    button:disabled { background: #1a3a22; color: #555; cursor: not-allowed; }
+    button.secondary { background: #1f2937; border: 1px solid #30363d; }
+
+    /* ── Chat ── */
     #chat {
       width: 100%;
       max-width: 760px;
       flex: 1;
       overflow-y: auto;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .message {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-radius: 8px;
       line-height: 1.6;
       white-space: pre-wrap;
-      font-size: 0.92rem;
+      font-size: 0.90rem;
     }
 
-    .user    { background: #1f2937; align-self: flex-end; max-width: 80%; }
-    .answer  { background: #161b22; border: 1px solid #30363d; align-self: flex-start; max-width: 100%; }
-    .system  { background: #0e2a1a; border: 1px solid #238636; color: #3fb950;
-               font-size: 0.82rem; align-self: center; padding: 6px 12px; }
-    .error   { background: #2a0e0e; border: 1px solid #f85149; color: #f85149;
-               font-size: 0.82rem; align-self: center; padding: 6px 12px; }
+    .user   { background: #1f2937; align-self: flex-end; max-width: 80%; }
+    .answer { background: #161b22; border: 1px solid #30363d; align-self: flex-start; max-width: 100%; }
+    .system { background: #0e2a1a; border: 1px solid #238636; color: #3fb950;
+              font-size: 0.80rem; align-self: center; padding: 5px 12px; }
+    .error  { background: #2a0e0e; border: 1px solid #f85149; color: #f85149;
+              font-size: 0.80rem; align-self: center; padding: 5px 12px; }
 
-    #input-row {
+    #question-row {
       display: flex;
       gap: 8px;
       width: 100%;
       max-width: 760px;
     }
 
-    input {
-      flex: 1;
-      padding: 10px 14px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 6px;
-      color: #e6edf3;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    input:focus { border-color: #58a6ff; }
-
-    button {
-      padding: 10px 20px;
-      background: #238636;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.92rem;
-    }
-
-    button:disabled { background: #1a3a22; color: #555; cursor: not-allowed; }
-
     #status {
       font-size: 0.75rem;
       color: #8b949e;
       margin-bottom: 8px;
       text-align: center;
+      width: 100%;
+      max-width: 760px;
     }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.70rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag-indexing { background: #1a3a22; color: #3fb950; }
+    .tag-indexed  { background: #0e2030; color: #58a6ff; }
+    .tag-pending  { background: #2a2a0e; color: #d29922; }
+    .tag-error    { background: #2a0e0e; color: #f85149; }
   </style>
 </head>
 <body>
   <h1>⚡ DevPulse</h1>
-  <div id="status">Connecting...</div>
+
+  <!-- Connect new repo -->
+  <div id="connect-input">
+    <input id="repo-url" type="text" placeholder="https://github.com/owner/repo" />
+    <button id="connect-btn">Connect Repo</button>
+  </div>
+
+  <!-- Repo selector -->
+  <div id="repo-bar">
+    <select id="repo-select">
+      <option value="">— select a repo —</option>
+    </select>
+    <button class="secondary" id="refresh-btn">↻ Refresh</button>
+  </div>
+
+  <div id="status">Select a repo to start</div>
   <div id="chat"></div>
-  <div id="input-row">
+
+  <div id="question-row">
     <input id="question" type="text" placeholder="Ask about your codebase..." disabled />
     <button id="send" disabled>Ask</button>
   </div>
 
   <script>
-    const REPO_ID = "o7V2qSaJnLiyaCXb76NhTt";
+    const chat      = document.getElementById("chat");
+    const input     = document.getElementById("question");
+    const sendBtn   = document.getElementById("send");
+    const statusEl  = document.getElementById("status");
+    const repoSel   = document.getElementById("repo-select");
+    const repoUrl   = document.getElementById("repo-url");
+    const connectBtn = document.getElementById("connect-btn");
+    const refreshBtn = document.getElementById("refresh-btn");
 
-    const chat     = document.getElementById("chat");
-    const input    = document.getElementById("question");
-    const sendBtn  = document.getElementById("send");
-    const statusEl = document.getElementById("status");
-
-    let ws;
+    let ws = null;
     let currentAnswer = null;
+    let currentRepoId = null;
 
-    function connect() {
-      ws = new WebSocket(`ws://localhost:8000/ws/${REPO_ID}`);
+    // ── Repo list ─────────────────────────────────────────────────────────────
+    async function loadRepos() {
+      const res = await fetch("/repos");
+      const repos = await res.json();
 
-        ws.onopen = () => {
-            statusEl.textContent = "Connecting...";
-            // ping every 20 seconds to keep connection alive
-            setInterval(() => {
-                if (ws.readyState === WebSocket.OPEN) {
-                    ws.send(JSON.stringify({ type: "ping" }));
-                }
-            }, 20000);
-        };
+      repoSel.innerHTML = '<option value="">— select a repo —</option>';
+      for (const r of repos) {
+        const label = r.github_url.replace("https://github.com/", "");
+        const tag = `<span class="tag tag-${r.status}">${r.status}</span>`;
+        const opt = document.createElement("option");
+        opt.value = r.repo_id;
+        opt.textContent = `${label} [${r.status}]`;
+        if (r.repo_id === currentRepoId) opt.selected = true;
+        repoSel.appendChild(opt);
+      }
+    }
+
+    refreshBtn.addEventListener("click", loadRepos);
+    loadRepos();
+
+    // ── Connect new repo ──────────────────────────────────────────────────────
+    connectBtn.addEventListener("click", async () => {
+      const url = repoUrl.value.trim();
+      if (!url) return;
+
+      connectBtn.disabled = true;
+      connectBtn.textContent = "Connecting...";
+
+      try {
+        const res = await fetch("/repos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ github_url: url }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          addMessage(data.detail || "Failed to connect repo", "error");
+          return;
+        }
+
+        addMessage(`${data.message} — repo_id: ${data.repo_id}`, "system");
+        repoUrl.value = "";
+        await loadRepos();
+
+        // Auto-select the newly connected repo
+        repoSel.value = data.repo_id;
+        repoSel.dispatchEvent(new Event("change"));
+
+      } catch (e) {
+        addMessage(`Error: ${e.message}`, "error");
+      } finally {
+        connectBtn.disabled = false;
+        connectBtn.textContent = "Connect Repo";
+      }
+    });
+
+    // ── Repo selector ─────────────────────────────────────────────────────────
+    repoSel.addEventListener("change", () => {
+      const repoId = repoSel.value;
+      if (!repoId) return;
+      switchRepo(repoId);
+    });
+
+    function switchRepo(repoId) {
+      if (ws) {
+        ws.onclose = null;  // prevent auto-reconnect on manual switch
+        ws.close();
+      }
+      currentRepoId = repoId;
+      chat.innerHTML = "";
+      currentAnswer = null;
+      input.disabled = true;
+      sendBtn.disabled = true;
+      statusEl.textContent = "Connecting...";
+      connect(repoId);
+    }
+
+    // ── WebSocket ─────────────────────────────────────────────────────────────
+    function connect(repoId) {
+      ws = new WebSocket(`ws://localhost:8000/ws/${repoId}`);
+
+      ws.onopen = () => {
+        // Heartbeat
+        setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: "ping" }));
+          }
+        }, 20000);
+      };
 
       ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
 
         if (msg.type === "connected") {
-          statusEl.textContent = `Connected to repo ${msg.repo_id.slice(0, 8)}...`;
+          statusEl.textContent = `Connected — ${repoSel.options[repoSel.selectedIndex]?.text}`;
           input.disabled = false;
           sendBtn.disabled = false;
 
+        } else if (msg.type === "pong") {
+          // ignore
+
         } else if (msg.type === "token") {
-          // Append token to current answer bubble
           if (!currentAnswer) {
             currentAnswer = document.createElement("div");
             currentAnswer.className = "message answer";
@@ -145,6 +289,8 @@
 
         } else if (msg.type === "index_progress") {
           addMessage(msg.message, "system");
+          // Refresh repo list so status tag updates
+          loadRepos();
 
         } else if (msg.type === "error") {
           addMessage(msg.message, "error");
@@ -157,20 +303,15 @@
         statusEl.textContent = "Disconnected — reconnecting...";
         input.disabled = true;
         sendBtn.disabled = true;
-        setTimeout(connect, 2000);
+        setTimeout(() => {
+          if (currentRepoId) connect(currentRepoId);
+        }, 2000);
       };
 
       ws.onerror = () => ws.close();
     }
 
-    function addMessage(text, cls) {
-      const div = document.createElement("div");
-      div.className = `message ${cls}`;
-      div.textContent = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
+    // ── Send question ─────────────────────────────────────────────────────────
     function send() {
       const question = input.value.trim();
       if (!question || sendBtn.disabled) return;
@@ -187,7 +328,13 @@
     sendBtn.addEventListener("click", send);
     input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 
-    connect();
+    function addMessage(text, cls) {
+      const div = document.createElement("div");
+      div.className = `message ${cls}`;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
   </script>
 </body>
 </html>
